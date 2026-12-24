@@ -1,300 +1,662 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Astruino Project</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      background: #070716;
-      color: #e0e6f0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* ===== ФОН И ЗВЁЗДЫ ===== */
-    .sky {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(0, 255, 255, 0.07), transparent 40%),
-        radial-gradient(circle at 85% 70%, rgba(255, 0, 200, 0.07), transparent 40%),
-        radial-gradient(circle at 50% 100%, rgba(80, 80, 255, 0.08), transparent 50%);
-    }
-    .star {
-      position: absolute;
-      border-radius: 50%;
-      background: #fff;
-      will-change: opacity, transform;
-      animation: twinkle 3s infinite ease-in-out;
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.15; transform: scale(1); }
-      50%      { opacity: 1;    transform: scale(1.35); }
-    }
-
-    /* ===== ЛУНА-СФЕРА С НАДПИСЬЮ ===== */
-    .moon {
-      position: fixed;
-      top: 45px;
-      right: 40px;
-      width: 160px;
-      height: 160px;
-      z-index: 0;
-      will-change: transform;
-      animation: floatMoon 6s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes floatMoon {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      50%      { transform: translate3d(0, -12px, 0); }
-    }
-    .moon-glow {
-      position: absolute;
-      inset: -18px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 220, 0.35), transparent 70%);
-    }
-    /* Диск со смещённым центром света — так круг выглядит шаром */
-    .moon-disc {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fdfbe8 0%, #e8e2c4 45%, #b8b094 80%, #948c74 100%);
-      box-shadow:
-        inset -12px -14px 30px rgba(60, 55, 40, 0.45),
-        0 0 25px rgba(255, 255, 220, 0.6);
-    }
-    .moon svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* ===== БЕГУЩАЯ СТРОКА ===== */
-    .marquee {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      background: rgba(10, 10, 30, 0.85);
-      border-bottom: 1px solid rgba(0, 255, 255, 0.4);
-      overflow: hidden;
-      padding: 10px 0;
-      z-index: 10;
-    }
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      will-change: transform;
-      animation: scrollText 20s linear infinite;
-    }
-    .marquee-track span {
-      white-space: nowrap;
-      color: #00ffff;
-      font-weight: bold;
-      letter-spacing: 2px;
-      padding-right: 60px;
-      text-shadow: 0 0 8px #00ffff;
-    }
-    @keyframes scrollText {
-      from { transform: translate3d(0, 0, 0); }
-      to   { transform: translate3d(-50%, 0, 0); }
-    }
-
-    /* ===== КОНТЕНТ ===== */
-    .container {
-      max-width: 700px;
-      margin: 0 auto;
-      padding: 90px 20px 30px;
-    }
-
-    header { text-align: center; margin-bottom: 40px; }
-
-    h1 {
-      font-size: 3.5em;
-      letter-spacing: 4px;
-      color: #0ff;
-      text-transform: uppercase;
-      text-shadow:
-        0 0 10px #0ff,
-        0 0 20px #0ff,
-        0 0 40px #0ff,
-        0 0 80px #0ff;
-      will-change: transform, opacity;
-      animation: pulse 3s infinite ease-in-out;
-      line-height: 1.1;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1);    opacity: 1; }
-      50%      { transform: scale(1.03); opacity: 0.88; }
-    }
-    .subtitle {
-      color: #8a9bc4;
-      font-size: 1.1em;
-      letter-spacing: 2px;
-      margin-top: 8px;
-      text-transform: uppercase;
-    }
-
-    .box {
-      background: rgba(15, 20, 40, 0.75);
-      border: 1px solid rgba(0, 255, 255, 0.25);
-      border-radius: 14px;
-      padding: 25px;
-      margin-bottom: 25px;
-      box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
-      will-change: transform;
-      transition: transform 0.3s ease;
-    }
-    .box:hover { transform: translate3d(0, -4px, 0); }
-
-    h2 {
-      color: #ff4dd8;
-      text-shadow: 0 0 10px #ff4dd8;
-      font-size: 1.3em;
-      margin-bottom: 12px;
-    }
-    p { line-height: 1.7; color: #c4d0e8; }
-
-    .btn {
-      display: inline-block;
-      padding: 14px 32px;
-      margin-top: 15px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-      letter-spacing: 1px;
-      position: relative;
-      will-change: transform;
-      transition: transform 0.25s ease;
-    }
-    .btn::before {
-      content: '';
-      position: absolute;
-      inset: -6px;
-      border-radius: 12px;
-      z-index: -1;
-      opacity: 0.5;
-      will-change: opacity;
-      transition: opacity 0.3s ease;
-    }
-    .btn-download { color: #00ffff; border: 2px solid #00ffff; background: rgba(0, 255, 255, 0.05); }
-    .btn-download::before { box-shadow: 0 0 18px rgba(0, 255, 255, 0.7); animation: glowPulse 2.5s infinite ease-in-out; }
-    .btn-contact { color: #00ff88; border: 2px solid #00ff88; background: rgba(0, 255, 136, 0.05); }
-    .btn-contact::before { box-shadow: 0 0 18px rgba(0, 255, 136, 0.7); }
-
-    @keyframes glowPulse {
-      0%, 100% { opacity: 0.35; }
-      50%      { opacity: 0.9; }
-    }
-    .btn:hover { transform: scale(1.05); }
-    .btn:hover::before { opacity: 1; }
-
-    .note { font-size: 0.85em; color: #ffd166; margin-top: 12px; }
-
-    .divider {
-      height: 2px;
-      border: none;
-      background: linear-gradient(90deg, transparent, #00ffff, #ff4dd8, transparent);
-      box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-      margin: 30px 0;
-    }
-
-    footer { text-align: center; color: #5a6a8a; font-size: 0.85em; margin-top: 40px; }
-
-    @media (max-width: 600px) {
-      .moon { width: 110px; height: 110px; top: 60px; right: 15px; }
-      h1 { font-size: 2.5em; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NeedTalk</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#08081a;color:#e8e6ff;overflow:hidden}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;background:
+ radial-gradient(circle at 0% 0%,rgba(124,58,237,.22),transparent 55%),
+ radial-gradient(circle at 100% 100%,rgba(59,130,246,.18),transparent 55%),#08081a}
+.hidden{display:none!important}
+.glow{text-shadow:0 0 14px rgba(168,85,247,.8),0 0 30px rgba(59,130,246,.5)}
+.btn{border:none;border-radius:26px;padding:13px 20px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;
+ background:linear-gradient(90deg,#3b82f6,#a855f7);box-shadow:0 0 18px rgba(139,92,246,.55)}
+.btn:active{transform:scale(.97)}
+input{background:rgba(139,92,246,.10);border:1px solid rgba(168,85,247,.45);border-radius:14px;
+ padding:13px 15px;color:#fff;font-size:15px;outline:none;width:100%}
+input:focus{border-color:#a855f7;box-shadow:0 0 12px rgba(168,85,247,.5)}
+.avatar{border-radius:50%;object-fit:cover;flex-shrink:0}
+.avLetter{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;
+ background:linear-gradient(135deg,#3b82f6,#a855f7);color:#fff}
+#scrLogin{align-items:center;justify-content:center;padding:24px;gap:14px;text-align:center}
+#logo{font-size:34px;font-weight:800;letter-spacing:1px;margin-bottom:4px}
+#logoSub{font-size:13px;color:#9d94d8;margin-bottom:16px}
+#avPick{width:92px;height:92px;border-radius:50%;margin:2px auto 18px;display:flex;align-items:center;justify-content:center;
+ border:2px solid rgba(168,85,247,.7);box-shadow:0 0 20px rgba(168,85,247,.45);cursor:pointer;overflow:hidden;
+ background:rgba(139,92,246,.12);font-size:30px;color:#a855f7}
+#avPick img{width:100%;height:100%;object-fit:cover}
+.formW{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+#loginHint{font-size:12px;color:#8f87c4;margin-top:10px}
+.topbar{display:flex;align-items:center;gap:11px;padding:11px 14px;background:rgba(20,16,50,.92);
+ border-bottom:1px solid rgba(139,92,246,.35);box-shadow:0 0 20px rgba(124,58,237,.25);flex-shrink:0;z-index:5}
+.topbar .nm{font-weight:700;font-size:16px}
+.topbar .st{font-size:11px;color:#8de3a8}
+.topbar .st.off{color:#8f87c4}
+.iconbtn{background:none;border:none;color:#cfc6ff;font-size:22px;cursor:pointer;padding:4px 8px}
+.netflag{background:#e0436a;color:#fff;text-align:center;font-size:12px;padding:4px;display:none}
+#cntList{flex:1;overflow-y:auto;padding:12px 14px 30px}
+.cntItem{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;cursor:pointer;margin-bottom:6px;
+ background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.25)}
+.cntItem:active{background:rgba(139,92,246,.22)}
+.cntInfo{flex:1;min-width:0}
+.cntName{font-weight:700;font-size:15px}
+.cntSub{font-size:12px;color:#8f87c4}
+.badge{min-width:22px;height:22px;border-radius:11px;background:linear-gradient(90deg,#3b82f6,#a855f7);
+ color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px;
+ box-shadow:0 0 10px rgba(168,85,247,.7)}
+.sectLabel{font-size:12px;color:#8f87c4;margin:4px 2px 10px;letter-spacing:.5px}
+#scrChat{background:radial-gradient(circle at 80% -10%,rgba(124,58,237,.14),transparent 50%),#0b0b20}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:9px}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.row.mine{align-self:flex-end;flex-direction:row-reverse}
+.bub{padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.35;word-break:break-word;position:relative}
+.their{background:rgba(30,28,74,.9);border:1px solid rgba(59,130,246,.55);box-shadow:0 0 12px rgba(59,130,246,.28);border-bottom-left-radius:5px}
+.mineB{background:linear-gradient(135deg,rgba(88,28,135,.85),rgba(30,58,138,.85));border:1px solid rgba(168,85,247,.6);
+ box-shadow:0 0 14px rgba(168,85,247,.35);border-bottom-right-radius:5px}
+.bub .who{font-size:11px;font-weight:700;color:#7cc4ff;margin-bottom:3px}
+.bub .tm{font-size:10px;color:rgba(232,230,255,.55);text-align:right;margin-top:3px}
+.ticks{color:#8ab4ff;font-size:11px}
+.bub img{max-width:100%;border-radius:10px;display:block;margin-top:4px}
+#bottomBar{display:flex;align-items:center;gap:9px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+ background:rgba(20,16,50,.95);border-top:1px solid rgba(139,92,246,.35);flex-shrink:0}
+#msgIn{flex:1;border-radius:24px}
+.roundBtn{width:46px;height:46px;border-radius:50%;border:none;font-size:20px;cursor:pointer;color:#fff;flex-shrink:0;
+ background:linear-gradient(135deg,#3b82f6,#a855f7);box-shadow:0 0 14px rgba(139,92,246,.55)}
+#callOv{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+ background:radial-gradient(circle at 50% 20%,rgba(124,58,237,.35),transparent 60%),rgba(5,5,18,.97)}
+#callAvWrap{width:120px;height:120px;position:relative}
+#callAvWrap .ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(168,85,247,.8);animation:ringp 1.4s infinite}
+@keyframes ringp{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+#callOv.active .ring{display:none;animation:none}
+#callName{font-size:24px;font-weight:800}
+#callStatus{font-size:14px;color:#9d94d8}
+#callBtns{display:flex;gap:60px;margin-top:26px}
+.cbtn{width:66px;height:66px;border-radius:50%;border:none;font-size:26px;color:#fff;cursor:pointer}
+.cbtn.acc{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 0 22px rgba(34,197,94,.7)}
+.cbtn.rej{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 0 22px rgba(239,68,68,.7)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(124,58,237,.9);color:#fff;
+ padding:9px 18px;border-radius:20px;font-size:13px;z-index:99;display:none;box-shadow:0 0 16px rgba(139,92,246,.6)}
+#diagLog{position:fixed;left:8px;right:8px;bottom:12px;z-index:200;display:flex;flex-direction:column-reverse;
+ gap:5px;pointer-events:none;max-height:60vh}
+.diagItem{pointer-events:auto;padding:7px 12px;border-radius:12px;font-size:12px;line-height:1.35;
+ color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45);animation:diagIn .22s ease-out;
+ backdrop-filter:blur(6px);word-break:break-word;opacity:.96}
+.diagItem.info{background:rgba(59,130,246,.85)}
+.diagItem.ok  {background:rgba(34,197,94,.85)}
+.diagItem.warn{background:rgba(234,179,8,.92);color:#1a1a1a}
+.diagItem.err {background:rgba(239,68,68,.92)}
+.diagItem .dt{font-size:10px;opacity:.75;margin-right:6px}
+@keyframes diagIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:.96}}
+#googleBtnWrap{margin-top:8px;display:flex;justify-content:center;min-height:44px}
+</style>
 </head>
 <body>
 
-  <div class="sky" id="sky"></div>
-
-  <!-- Луна-сфера: надпись ASTRUINO идёт по «экватору» шара -->
-  <div class="moon">
-    <div class="moon-glow"></div>
-    <div class="moon-disc"></div>
-    <svg viewBox="0 0 160 160">
-      <defs>
-        <!-- Дуга через середину: буквы по краям выше, в центре ниже — как на шаре -->
-        <path id="sphereArc" d="M 16 68 Q 80 94 144 68" fill="none"/>
-      </defs>
-      <text font-size="19" font-weight="bold" fill="#6b6552" font-family="Segoe UI, sans-serif" letter-spacing="1">
-        <textPath href="#sphereArc" startOffset="50%" text-anchor="middle">ASTRUINO</textPath>
-      </text>
-    </svg>
+<div id="scrLogin" class="scr">
+  <div id="logo" class="glow">✦ NeedTalk</div>
+  <div id="logoSub">звонки и переписка</div>
+  <div id="avPick">＋</div>
+  <div class="formW">
+    <input id="inName" placeholder="Имя" autocomplete="off">
+    <input id="inPass" type="password" placeholder="Пароль">
+    <button class="btn" id="btnLogin">Войти / создать аккаунт</button>
+    <div id="googleBtnWrap">
+      <div id="g_id_onload"
+        data-client_id="95659389922-7kfvgcocu5bcqjrq3q5kashunj0u6fla.apps.googleusercontent.com"
+        data-callback="handleGoogleCredential"
+        data-auto_prompt="false"></div>
+      <div class="g_id_signin" data-type="standard" data-size="large"
+        data-theme="outline" data-text="sign_in_with" data-shape="pill"></div>
+    </div>
+    <div id="loginHint">Если аккаунта с таким именем нет — он создастся сам.<br>
+    Пароль хранится в защищённом виде.<br>Или войди через Google.</div>
   </div>
+</div>
 
-  <!-- Бегущая строка -->
-  <div class="marquee">
-    <div class="marquee-track">
-      <span>✦ WELCOME TO ASTRUINO ✦ ДОБРО ПОЖАЛОВАТЬ НА САЙТ ✦ СКАЧАЙ ПРИЛОЖЕНИЕ ✦</span>
-      <span>✦ WELCOME TO ASTRUINO ✦ ДОБРО ПОЖАЛОВАТЬ НА САЙТ ✦ СКАЧАЙ ПРИЛОЖЕНИЕ ✦</span>
-    </div>
+<div id="scrContacts" class="scr hidden">
+  <div class="topbar">
+    <div id="myAv" style="width:44px;height:44px;cursor:pointer" class="avLetter">?</div>
+    <div style="flex:1;min-width:0"><div class="nm" id="myNameTop">—</div><div class="st">нажми на аватар, чтобы сменить</div></div>
+    <button class="iconbtn" id="btnLogout">⎋</button>
   </div>
+  <div id="netflag" class="netflag">Нет соединения — пробую снова…</div>
+  <div style="padding:14px 14px 0"><div class="sectLabel">ваши контакты</div></div>
+  <div id="cntList"></div>
+</div>
 
-  <div class="container">
-
-    <header>
-      <h1>ASTRUINO</h1>
-      <p class="subtitle">— проект в стиле неон —</p>
-    </header>
-
-    <div class="box">
-      <h2>⚡ О проекте</h2>
-      <p>Astruino — это попытка собрать «мозг» для устройства простыми средствами. Здесь нет сложных промышленных схем: только понятная логика, чёткие реакции и интерфейс, который не заставляет пользователя гадать, что сейчас происходит.</p>
-      <p>Я специально не прятал сложность за чёрным ящиком — наоборот, хотел показать, как шаг за шагом строится взаимодействие: нажал кнопку — получил понятный результат, увидел статус, сохранил прогресс. И самое главное — всё это собрано и дорабатывается с телефона, без компьютера. Для меня это про то, что хорошая идея не ждёт «идеальных условий», она работает уже сейчас.</p>
-    </div>
-
-    <div class="box">
-      <h2>📥 Скачать приложение</h2>
-      <p>Нажми кнопку — файл начнёт скачиваться сразу.</p>
-      <a href="https://github.com/temrom-hub/Astruino/raw/main/Astruino_1%20(2).apk" class="btn btn-download">СКАЧАТЬ APK</a>
-    </div>
-
-    <div class="box">
-      <h2>💬 Скачать мессенджер — NeedTalk</h2>
-      <p>Наш мессенджер NeedTalk. Нажми кнопку — файл начнёт скачиваться сразу.</p>
-      <a href="https://github.com/temrom-hub/Astruino/raw/main/NodeTalk_1%20(1).apk" class="btn btn-download">СКАЧАТЬ МЕССЕНДЖЕР</a>
-    </div>
-
-    <hr class="divider">
-
-    <div class="box">
-      <h2>✉ Нашли ошибку?</h2>
-      <p>Если заметил опечатку, баг в интерфейсе или что-то не срабатывает — напиши мне. Я читаю все письма и стараюсь быстро всё чинить.</p>
-      <a href="mailto:temrom633@gmail.com" class="btn btn-contact">НАПИСАТЬ ПИСЬМО</a>
-    </div>
-
-    <footer>© 2026 Astruino Project</footer>
-
+<div id="scrChat" class="scr hidden">
+  <div class="topbar">
+    <button class="iconbtn" id="btnBack">‹</button>
+    <div id="peerAv" class="avLetter" style="width:40px;height:40px">?</div>
+    <div style="flex:1;min-width:0"><div class="nm" id="peerName">—</div><div class="st" id="peerStatus">…</div></div>
+    <button class="iconbtn" id="btnCall">📞</button>
   </div>
+  <div id="netflag2" class="netflag">Нет соединения — пробую снова…</div>
+  <div id="msgs"></div>
+  <div id="bottomBar">
+    <button class="roundBtn" id="btnPhoto">＋</button>
+    <input id="msgIn" placeholder="Сообщение">
+    <button class="roundBtn" id="btnSend">➤</button>
+  </div>
+</div>
 
-  <script>
-    const sky = document.getElementById('sky');
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < 80; i++) {
-      const star = document.createElement('div');
-      star.className = 'star';
-      const size = Math.random() * 3 + 1;
-      star.style.width = size + 'px';
-      star.style.height = size + 'px';
-      star.style.left = Math.random() * 100 + '%';
-      star.style.top = Math.random() * 100 + '%';
-      star.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
-      star.style.animationDuration = (Math.random() * 3 + 2).toFixed(2) + 's';
-      frag.appendChild(star);
+<div id="callOv" class="hidden">
+  <div id="callAvWrap"><div class="ring"></div><div id="callAv" class="avLetter" style="width:120px;height:120px;font-size:44px">?</div></div>
+  <div id="callName" class="glow">—</div>
+  <div id="callStatus">…</div>
+  <div id="callBtns"></div>
+</div>
+
+<input type="file" id="filePick" accept="image/*" style="display:none">
+<div id="toast"></div>
+<audio id="remoteAudio" playsinline autoplay></audio>
+<div id="diagLog"></div>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+'use strict';
+const BASE='https://temromapi-default-rtdb.firebaseio.com';
+const FIREBASE_API_KEY='AIzaSyAkAxGGdohF9n57lbrn9mwXBLKonb-ko50';
+const GOOGLE_CLIENT_ID='95659389922-7kfvgcocu5bcqjrq3q5kashunj0u6fla.apps.googleusercontent.com';
+const $=id=>document.getElementById(id);
+const kname=s=>encodeURIComponent(s).replace(/\./g,'%2E');
+const pairId=(a,b)=>[a,b].sort().join('|');
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ============ ДИАГ-ЛОГ ============ */
+const DIAG_MAX=40;
+function diag(msg,level){
+  level=level||'info';
+  const ts=new Date();
+  const t=('0'+ts.getHours()).slice(-2)+':'+('0'+ts.getMinutes()).slice(-2)+':'+('0'+ts.getSeconds()).slice(-2);
+  if(level==='err')console.error('[DIAG]',msg);
+  else if(level==='warn')console.warn('[DIAG]',msg);
+  else console.log('[DIAG]',msg);
+  try{
+    const box=$('diagLog'); if(!box)return;
+    const el=document.createElement('div');
+    el.className='diagItem '+level;
+    el.innerHTML='<span class="dt">'+t+'</span>'+esc(String(msg));
+    box.appendChild(el);
+    setTimeout(()=>{ el.style.transition='opacity .3s,transform .3s'; el.style.opacity='0'; el.style.transform='translateY(8px)';
+      setTimeout(()=>el.remove(),320); }, level==='err'?10000:6000);
+    while(box.children.length>DIAG_MAX) box.removeChild(box.firstChild);
+  }catch(e){}
+  if(level==='err'||level==='warn'){ try{ toast((level==='err'?'⚠ ':'! ')+String(msg).slice(0,80)); }catch(e){} }
+}
+
+let me=null, peer=null, pendingAv=null;
+let msgCache={}, unread={}, knownUsers={};
+let pollTimer=null, netWasOk=true;
+let callerRing=null;
+let pc=null, localStream=null, remoteAudioEl=null;
+let callRole=null, callPair=null, callStart=0, callTimer=null;
+let handledCands=new Set(), answered=false, incomingCall=null;
+let ringTimer=null, ringActive=false;
+let AC=null, seenNotif={};
+try{ seenNotif=JSON.parse(localStorage.getItem('nt_seen')||'{}'); }catch(e){ seenNotif={}; }
+
+/* ---------- связь с базой ---------- */
+async function jget(p){ try{ const r=await fetch(BASE+'/'+p+'.json?t='+Date.now()); if(!r.ok)throw 0; setNet(true); return await r.json(); }catch(e){ diag('GET fail: '+p,'warn'); setNet(false); return null; } }
+async function jput(p,v){ try{ const r=await fetch(BASE+'/'+p+'.json?t='+Date.now(),{method:'PUT',body:JSON.stringify(v)}); setNet(r.ok); if(!r.ok)diag('PUT '+r.status+' '+p,'warn'); return r.ok; }catch(e){ diag('PUT fail: '+p,'err'); setNet(false); return false; } }
+async function jpatch(p,v){ try{ const r=await fetch(BASE+'/'+p+'.json?t='+Date.now(),{method:'PATCH',body:JSON.stringify(v)}); setNet(r.ok); if(!r.ok)diag('PATCH '+r.status+' '+p,'warn'); return r.ok; }catch(e){ diag('PATCH fail: '+p,'err'); setNet(false); return false; } }
+function setNet(ok){ if(ok!==netWasOk){ netWasOk=ok; document.querySelectorAll('.netflag').forEach(el=>el.style.display=ok?'none':'block'); diag(ok?'сеть ок':'нет сети',ok?'ok':'warn'); } }
+
+/* ---------- звуки ---------- */
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f,d){ const a=ac(); if(!a)return; try{ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=f||880; g.gain.value=.13; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+(d||.15)); }catch(e){} }
+function vibrate(p){ try{ navigator.vibrate(p); }catch(e){} }
+function msgAlert(){ beep(880,.12); setTimeout(()=>beep(1170,.12),140); vibrate([80,60,80]); notify('NeedTalk','у тебя новое сообщение'); }
+function startRing(){ stopRing(); ringActive=true; const pat=()=>{ beep(740,.25); setTimeout(()=>beep(980,.25),300); vibrate([300,200,300]); }; pat(); ringTimer=setInterval(pat,1800); }
+function stopRing(){ ringActive=false; if(ringTimer){ clearInterval(ringTimer); ringTimer=null; } }
+function notify(t,b){ try{ if(window.Notification&&Notification.permission==='granted'){ new Notification(t,{body:b}); } }catch(e){} }
+
+/* ---------- хеш пароля ---------- */
+function sha256js(s){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  s=unescape(encodeURIComponent(s));
+  var mp=Math.pow,mw=mp(2,32),hash=[],k=[],pc2=k.length,ic={},words=[],i,j;
+  for(var c=2;pc2<64;c++){ if(!ic[c]){ for(i=0;i<313;i+=c)ic[i]=c; hash[pc2]=(mp(c,.5)*mw)|0; k[pc2++]=(mp(c,1/3)*mw)|0; } }
+  s+='\x80'; while(s.length%64-56)s+='\x00';
+  for(i=0;i<s.length;i++){ j=s.charCodeAt(i); if(j>>8)return null; words[i>>2]|=j<<((3-i)%4)*8; }
+  words[words.length]=(s.length*8/mw)|0; words[words.length]=s.length*8;
+  var H=[1779033703,-1150832259,1013904242,-1521486534,1359893119,-1694144372,528734635,1541459225];
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16);
+    for(i=16;i<64;i++){ var w15=w[i-15],w2=w[i-2];
+      var s0=rr(w15,7)^rr(w15,18)^(w15>>>3), s1=rr(w2,17)^rr(w2,19)^(w2>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    var a=H[0],b=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<64;i++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^(~e&g);
+      var t1=(h+S1+ch+k[i]+w[i])|0, S0=rr(a,2)^rr(a,13)^rr(a,22), mj=(a&b)^(a&cc)^(b&cc);
+      var t2=(S0+mj)|0; h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=b;b=a;a=(t1+t2)|0; }
+    for(i=0;i<8;i++)H[i]=(H[i]+[a,b,cc,d,e,f,g,h][i])|0;
+  }
+  return H.map(function(v){return ('00000000'+((v>>>0).toString(16))).slice(-8);}).join('');
+}
+async function hashPass(p){
+  try{ if(window.crypto&&crypto.subtle){ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); } }catch(e){}
+  return sha256js(p);
+}
+
+/* ---------- утилиты ---------- */
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2600); }
+function avHTML(av,name,size){ if(av) return '<img class="avatar" src="'+av+'" style="width:'+size+'px;height:'+size+'px">'; return '<div class="avLetter" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.42)+'px">'+esc((name||'?')[0].toUpperCase())+'</div>'; }
+function fmtTime(ts){ const d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function compress(file,max,q){ return new Promise(res=>{ const img=new Image(), fr=new FileReader();
+  fr.onload=()=>{ img.onload=()=>{ let w=img.width,h=img.height; if(Math.max(w,h)>max){ const r=max/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+    const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',q)); }; img.src=fr.result; };
+  fr.readAsDataURL(file); }); }
+
+/* ---------- экраны ---------- */
+function show(id){ ['scrLogin','scrContacts','scrChat'].forEach(s=>$(s).classList.add('hidden')); $(id).classList.remove('hidden'); }
+
+/* ============ АВТО-ВХОД ПРИ СТАРТЕ ============ */
+function tryAutoLogin(){
+  try{
+    const saved=localStorage.getItem('nt_me');
+    if(!saved)return false;
+    const u=JSON.parse(saved);
+    if(!u||!u.name)return false;
+    me=u;
+    diag('авто-вход: '+me.name,'ok');
+    jput('presence/'+kname(me.name),{ts:Date.now()});
+    enterApp();
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ============ GOOGLE LOGIN ============ */
+async function handleGoogleCredential(response){
+  diag('Google credential получен','info');
+  try{
+    const idToken=response.credential;
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+FIREBASE_API_KEY,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        postBody:'id_token='+encodeURIComponent(idToken)+'&providerId=google.com',
+        requestUri:location.origin,
+        returnIdpCredential:true,
+        returnSecureToken:true
+      })
+    });
+    const j=await r.json();
+    if(!r.ok){ diag('Google→Firebase fail: '+(j.error&&j.error.message||r.status),'err'); toast('Google вход не удался'); return; }
+    diag('Firebase uid: '+j.localId,'ok');
+    const email=j.email||'';
+    const display=j.displayName||email.split('@')[0]||'google_user';
+    const uname=display.replace(/[.#$\[\]\/]/g,'_');
+    const exist=await jget('users/'+kname(uname));
+    if(!exist){
+      await jput('users/'+kname(uname),{pass:null,av:j.photoUrl||null,google:true,email:email});
+      diag('создан google-аккаунт: '+uname,'ok');
+    }else{
+      if(j.photoUrl&&!exist.av)await jput('users/'+kname(uname)+'/av',j.photoUrl);
+      await jpatch('users/'+kname(uname),{google:true,email:email});
     }
-    sky.appendChild(frag);
-  </script>
+    me={name:uname,av:j.photoUrl||(exist&&exist.av)||null};
+    localStorage.setItem('nt_me',JSON.stringify(me));
+    await jput('presence/'+kname(me.name),{ts:Date.now()});
+    enterApp();
+  }catch(e){
+    diag('Google login error: '+(e&&e.message||e),'err');
+    toast('Google вход не удался');
+  }
+}
+window.handleGoogleCredential=handleGoogleCredential;
 
+/* ---------- вход по имени/паролю ---------- */
+$('avPick').onclick=()=>{ $('filePick').dataset.mode='login'; $('filePick').click(); };
+$('filePick').onchange=async e=>{ const f=e.target.files[0]; if(!f)return; const d=await compress(f,160,.7);
+  if(e.target.dataset.mode==='login'){ pendingAv=d; $('avPick').innerHTML='<img src="'+d+'" style="width:100%;height:100%;object-fit:cover">'; }
+  else if(e.target.dataset.mode==='myav'&&me){ me.av=d; await jput('users/'+kname(me.name)+'/av',d); renderMyTop(); toast('аватарка обновлена'); }
+  e.target.value=''; };
+$('btnLogin').onclick=doLogin;
+$('inPass').addEventListener('keydown',e=>{ if(e.key==='Enter')doLogin(); });
+async function doLogin(){
+  const name=$('inName').value.trim(), pass=$('inPass').value;
+  if(!name||!pass){ toast('введи имя и пароль'); return; }
+  diag('логин: '+name,'info');
+  $('btnLogin').textContent='подключаюсь…';
+  const h=await hashPass(pass);
+  const u=await jget('users/'+kname(name));
+  if(u&&u.pass){ if(u.pass!==h){ $('btnLogin').textContent='Войти / создать аккаунт'; toast('неверный пароль'); diag('неверный пароль','warn'); return; } }
+  else{ const ok=await jput('users/'+kname(name),{pass:h,av:pendingAv||null}); if(!ok){ $('btnLogin').textContent='Войти / создать аккаунт'; toast('нет связи с базой'); return; } diag('аккаунт создан','ok'); }
+  me={name:name,av:(u&&u.av)||pendingAv||null};
+  localStorage.setItem('nt_me',JSON.stringify(me));
+  $('btnLogin').textContent='Войти / создать аккаунт';
+  await jput('presence/'+kname(name),{ts:Date.now()});
+  enterApp();
+}
+$('btnLogout').onclick=()=>{ localStorage.removeItem('nt_me'); me=null; peer=null; stopPoll(); show('scrLogin'); diag('вышел','info'); };
+function renderMyTop(){
+  $('myAv').innerHTML=avHTML(me.av,me.name,44);
+  $('myAv').onclick=()=>{ $('filePick').dataset.mode='myav'; $('filePick').click(); };
+  $('myNameTop').textContent=me.name;
+}
+
+/* ---------- контакты ---------- */
+function enterApp(){
+  show('scrContacts');
+  renderMyTop();
+  try{ if(window.Notification&&Notification.permission==='default')Notification.requestPermission(); }catch(e){}
+  const unlock=()=>{ if(remoteAudioEl){ remoteAudioEl.play().catch(()=>{}); } };
+  document.addEventListener('touchstart', unlock, {once:true});
+  document.addEventListener('click', unlock, {once:true});
+  diag('приложение запущено','ok');
+  startPoll();
+}
+function online(ts){ return ts&&Date.now()-ts<20000; }
+async function startPoll(){ stopPoll(); tick(); pollTimer=setInterval(tick,2000); }
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+
+async function tick(){
+  if(!me)return;
+  jput('presence/'+kname(me.name),{ts:Date.now()});
+  const users=await jget('users'), pres=await jget('presence');
+  if(users){ knownUsers=users; renderContacts(pres); }
+  if(peer&&scrChatOpen()){ renderChatHeader(pres); await pollChatMsgs(); }
+  const calls=await jget('calls'); if(calls)handleCalls(calls);
+  checkNewMsgNotif();
+}
+function scrContactsOpen(){ return !$('scrContacts').classList.contains('hidden'); }
+function scrChatOpen(){ return !$('scrChat').classList.contains('hidden'); }
+
+function renderContacts(pres){
+  if(!scrContactsOpen())return;
+  const list=$('cntList'); let html='';
+  const names=Object.keys(knownUsers).filter(n=>n!==me.name).sort();
+  if(!names.length)html='<div style="text-align:center;color:#8f87c4;padding:30px 10px;font-size:14px">пока тут только ты.<br>пусть друг откроет приложение и создаст аккаунт — он появится в этом списке</div>';
+  names.forEach(n=>{
+    const u=knownUsers[n]||{}; const on=online(pres&&pres[n]&&pres[n].ts);
+    const ud=unread[n]||0;
+    html+='<div class="cntItem" data-n="'+esc(n)+'">'+avHTML(u.av,n,48)
+      +'<div class="cntInfo"><div class="cntName">'+esc(n)+'</div>'
+      +'<div class="cntSub" style="color:'+(on?'#8de3a8':'#8f87c4')+'">'+(on?'в сети':'не в сети')+'</div></div>'
+      +(ud?'<div class="badge">'+ud+'</div>':'')+'</div>';
+  });
+  list.innerHTML=html;
+  list.querySelectorAll('.cntItem').forEach(el=>el.onclick=()=>openChat(el.dataset.n));
+}
+
+/* ---------- чат ---------- */
+async function openChat(name){
+  peer={name:name,av:(knownUsers[name]&&knownUsers[name].av)||null};
+  $('peerName').textContent=name;
+  $('peerAv').innerHTML=avHTML(peer.av,name,40);
+  $('msgs').innerHTML=''; msgCache={};
+  unread[name]=0;
+  show('scrChat');
+  markPeerRead();
+  await pollChatMsgs();
+  diag('открыт чат с '+name,'info');
+}
+$('btnBack').onclick=()=>{ peer=null; show('scrContacts'); unread={}; };
+function renderChatHeader(pres){
+  if(!peer)return;
+  const on=online(pres&&pres[peer.name]&&pres[peer.name].ts);
+  const st=$('peerStatus'); st.textContent=on?'в сети':'не в сети'; st.className='st'+(on?'':' off');
+}
+async function pollChatMsgs(){
+  if(!peer)return;
+  const p=kname(pairId(me.name,peer.name));
+  const data=await jget('chats/'+p+'/msg');
+  if(!data)return;
+  const ids=Object.keys(data).sort();
+  const box=$('msgs');
+  let addedNew=false;
+  ids.forEach(id=>{
+    if(msgCache[id])return;
+    const m=data[id]; msgCache[id]={from:m.from,read:m.read};
+    const mine=m.from===me.name;
+    const row=document.createElement('div'); row.className='row'+(mine?' mine':'');
+    let inner='';
+    if(!mine)inner+='<div>'+avHTML((knownUsers[m.from]||{}).av,m.from,28)+'</div>';
+    let body='';
+    if(m.img)body+='<img src="'+m.img+'">';
+    if(m.text)body+=esc(m.text);
+    body+='<div class="tm">'+fmtTime(m.ts)+(mine?' <span class="ticks" data-id="'+id+'">'+(m.read?'✓✓':'✓')+'</span>':'')+'</div>';
+    inner+='<div class="bub '+(mine?'mineB':'their')+'">'+(!mine?'<div class="who">'+esc(m.from)+'</div>':'')+body+'</div>';
+    row.innerHTML=inner; box.appendChild(row); addedNew=true;
+    if(!mine&&m.read!==true)jpatch('chats/'+p+'/msg/'+id,{read:true});
+  });
+  if(addedNew)box.scrollTop=box.scrollHeight;
+  markPeerRead();
+}
+function markPeerRead(){ if(!peer)return; jpatch('chats/'+kname(pairId(me.name,peer.name))+'/meta',{unread:0}); unread[peer.name]=0; }
+
+async function sendMsg(text,img){
+  if(!peer)return;
+  const p=kname(pairId(me.name,peer.name));
+  const mid='m'+rid();
+  const m={from:me.name,ts:Date.now(),read:false}; if(img)m.img=img; else m.text=text;
+  const ok=await jput('chats/'+p+'/msg/'+mid,m);
+  if(!ok){ toast('не отправилось — нет связи'); return; }
+  let un=0; try{ const meta=await jget('chats/'+p+'/meta'); un=(meta&&meta.unread)||0; }catch(e){}
+  await jpatch('chats/'+p+'/meta',{last:{from:me.name,ts:m.ts},unread:un+1});
+  diag('отправлено: '+(text?text.slice(0,30):'[фото]'),'info');
+  pollChatMsgs();
+}
+$('btnSend').onclick=sendText;
+$('msgIn').addEventListener('keydown',e=>{ if(e.key==='Enter')sendText(); });
+function sendText(){ const v=$('msgIn').value.trim(); if(!v)return; $('msgIn').value=''; sendMsg(v,null); }
+$('btnPhoto').onclick=async()=>{ const f=await pickImage(); if(!f)return; const d=await compress(f,900,.6); sendMsg(null,d); };
+function pickImage(){ return new Promise(res=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>res(inp.files[0]||null); inp.click(); }); }
+
+/* ---------- уведомления ---------- */
+async function checkNewMsgNotif(){
+  if(!me)return;
+  const chats=await jget('chats'); if(!chats)return;
+  for(const pid in chats){
+    if(pid.split('|').indexOf(me.name)<0)continue;
+    const meta=chats[pid]&&chats[pid].meta; if(!meta||!meta.last)continue;
+    const from=meta.last.from; if(from===me.name)continue;
+    if(peer&&scrChatOpen()&&from===peer.name)continue;
+    const key=pid+'_'+meta.last.ts;
+    if(seenNotif[key])continue;
+    seenNotif[key]=1; localStorage.setItem('nt_seen',JSON.stringify(seenNotif));
+    unread[from]=Math.max(unread[from]||0,meta.unread||1);
+    diag('новое сообщение от '+from,'ok');
+    msgAlert();
+  }
+}
+
+/* ---------- ЗВОНКИ (STUN + TURN) ---------- */
+$('btnCall').onclick=startCall;
+const RTC_CFG={iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {
+    urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
+    username:'openrelayproject',
+    credential:'openrelayproject'
+  }
+]};
+
+async function getMic(){
+  try{ const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    diag('микрофон получен','ok'); return s; }
+  catch(e){ diag('микрофон недоступен: '+(e&&e.name||e),'err'); return null; }
+}
+
+function showCallOv(mode,name,av){
+  $('callOv').classList.remove('hidden');
+  $('callOv').classList.toggle('active',mode==='active');
+  $('callName').textContent=name;
+  $('callAv').innerHTML=avHTML(av,name,120);
+  const btns=$('callBtns'); btns.innerHTML='';
+  if(mode==='incoming'){ $('callStatus').textContent='входящий звонок…';
+    btns.innerHTML='<button class="cbtn rej" id="cRej">✕</button><button class="cbtn acc" id="cAcc">✓</button>';
+    $('cAcc').onclick=acceptCall; $('cRej').onclick=declineCall; }
+  else if(mode==='outgoing'){ $('callStatus').textContent='вызываю…'; btns.innerHTML='<button class="cbtn rej" id="cRej">✕</button>'; $('cRej').onclick=()=>endCall('cancelled'); }
+  else{ $('callStatus').textContent='разговор · 0:00'; btns.innerHTML='<button class="cbtn rej" id="cEnd">📴</button>'; $('cEnd').onclick=()=>endCall('ended'); startCallTimer(); }
+}
+function hideCallOv(){ $('callOv').classList.add('hidden'); if(callTimer){clearInterval(callTimer);callTimer=null;} }
+function startCallTimer(){ callStart=Date.now(); if(callTimer)clearInterval(callTimer);
+  callTimer=setInterval(()=>{ const s=Math.floor((Date.now()-callStart)/1000);
+    $('callStatus').textContent='разговор · '+Math.floor(s/60)+':'+('0'+s%60).slice(-2); },1000); }
+
+async function makePC(){
+  pc=new RTCPeerConnection(RTC_CFG);
+  diag('RTCPeerConnection создан','info');
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  remoteAudioEl=$('remoteAudio');
+  pc.ontrack=e=>{
+    diag('track: '+e.track.kind+' (streams '+e.streams.length+')', e.track.kind==='audio'?'ok':'info');
+    if(e.streams[0]){
+      remoteAudioEl.srcObject=e.streams[0];
+      remoteAudioEl.play().then(()=>diag('аудио играет','ok')).catch(err=>{
+        diag('autoplay заблокирован — жду касания','warn');
+        const unlock=()=>{ remoteAudioEl.play().then(()=>diag('аудио пошло после касания','ok')).catch(()=>{});
+          document.removeEventListener('touchstart',unlock); document.removeEventListener('click',unlock); };
+        document.addEventListener('touchstart',unlock); document.addEventListener('click',unlock);
+      });
+    }
+  };
+  pc.onicecandidate=e=>{
+    if(e.candidate){
+      diag('cand '+e.candidate.type+': '+e.candidate.candidate.slice(0,40),'info');
+      jput('calls/'+callPair+'/'+(callRole==='caller'?'candsA':'candsB')+'/'+rid(),JSON.stringify(e.candidate));
+    }
+  };
+  pc.oniceconnectionstatechange=()=>{
+    if(!pc)return;
+    const st=pc.iceConnectionState;
+    diag('ICE: '+st, st==='connected'||st==='completed'?'ok':(st==='failed'?'err':'info'));
+    if(st==='failed')endCall('связь потеряна');
+    else if(st==='disconnected'&&!pc._discT)
+      pc._discT=setTimeout(()=>{ if(pc&&pc.iceConnectionState==='disconnected')endCall('связь потеряна'); },10000);
+    else if(st!=='disconnected'&&pc._discT){ clearTimeout(pc._discT); pc._discT=null; }
+  };
+  pc.onconnectionstatechange=()=>{ if(pc)diag('conn: '+pc.connectionState, pc.connectionState==='connected'?'ok':(pc.connectionState==='failed'?'err':'info')); };
+  return pc;
+}
+
+async function startCall(){
+  if(callRole)return;
+  if(!peer){ toast('сначала открой чат'); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast('звонки не поддерживаются'); diag('нет getUserMedia','err'); return; }
+  diag('звоню '+peer.name,'info');
+  localStream=await getMic();
+  if(!localStream){ toast('нет доступа к микрофону'); return; }
+  callRole='caller'; callPair=pairId(me.name,peer.name); answered=false; handledCands=new Set();
+  showCallOv('outgoing',peer.name,peer.av); beep(660,.2);
+  await makePC();
+  const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+  await jput('calls/'+callPair,{state:'ringing',from:me.name,offer:JSON.stringify(offer),ts:Date.now()});
+  diag('offer отправлен','ok');
+  callerRing=setInterval(()=>{ if(callRole==='caller'&&$('callStatus').textContent==='вызываю…')beep(520,.2); },2500);
+}
+
+async function acceptCall(){
+  if(!incomingCall)return;
+  stopRing();
+  const inc=incomingCall; incomingCall=null;
+  diag('принимаю звонок от '+inc.from,'info');
+  localStream=await getMic();
+  if(!localStream){ await jpatch('calls/'+inc.pair,{state:'declined'}); toast('нет доступа к микрофону'); hideCallOv(); return; }
+  callRole='callee'; callPair=inc.pair; handledCands=new Set();
+  showCallOv('active',inc.from,knownUsers[inc.from]&&knownUsers[inc.from].av);
+  await makePC();
+  try{
+    await pc.setRemoteDescription(JSON.parse(inc.offer));
+    diag('remote offer установлен','info');
+    const ans=await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await jpatch('calls/'+callPair,{state:'answered',answer:JSON.stringify(ans),ts:Date.now()});
+    diag('answer отправлен','ok');
+    if(inc.candsA)await applyCands(inc.candsA);
+  }catch(e){ diag('acceptCall fail: '+(e&&e.message||e),'err'); endCall('failed'); }
+}
+async function declineCall(){
+  stopRing();
+  if(incomingCall){ await jpatch('calls/'+incomingCall.pair,{state:'declined'}); incomingCall=null; }
+  diag('звонок отклонён','warn');
+  hideCallOv();
+}
+async function endCall(reason){
+  stopRing();
+  if(callerRing){ clearInterval(callerRing); callerRing=null; }
+  if(callPair){ jpatch('calls/'+callPair,{state:'ended'}).catch(()=>{}); }
+  diag('звонок завершён'+(reason?' ('+reason+')':''),'warn');
+  cleanupCall();
+  if(reason&&reason!=='ended'&&reason!=='cancelled')toast(reason);
+  hideCallOv();
+}
+function cleanupCall(){
+  if(pc){ if(pc._discT){ clearTimeout(pc._discT); pc._discT=null; } try{pc.close();}catch(e){} pc=null; }
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+  if(remoteAudioEl){ try{remoteAudioEl.pause();remoteAudioEl.srcObject=null;}catch(e){} }
+  callRole=null; callPair=null; answered=false;
+}
+
+async function applyCands(list){
+  if(!pc || !pc.remoteDescription) return;
+  for(const k in (list||{})){
+    if(handledCands.has(k))continue;
+    try{
+      await pc.addIceCandidate(JSON.parse(list[k]));
+      handledCands.add(k);
+    }catch(e){
+      diag('addIceCandidate fail (retry): '+(e&&e.message||e),'warn');
+    }
+  }
+}
+
+function handleCalls(calls){
+  for(const pid in (calls||{})){
+    const c=calls[pid]; if(!c||!c.state||!pid.includes('|'))continue;
+    const parts=pid.split('|'); if(parts.indexOf(me.name)<0)continue;
+    const fresh=c.ts&&Date.now()-c.ts<60000;
+
+    if(c.state==='ringing'&&c.from!==me.name&&!callRole){
+      if(!incomingCall){
+        incomingCall={pair:pid,offer:c.offer,from:c.from};
+        diag('входящий звонок от '+c.from,'ok');
+        showCallOv('incoming',c.from,knownUsers[c.from]&&knownUsers[c.from].av);
+        startRing();
+      }
+      if(!fresh){ stopRing(); incomingCall=null; hideCallOv(); }
+    }
+    if(incomingCall&&incomingCall.pair===pid&&(c.state==='ended'||c.state==='declined'||!fresh)){
+      diag('входящий отменён','warn');
+      stopRing(); incomingCall=null; hideCallOv();
+    }
+    if(callRole==='caller'&&pid===callPair){
+      if(c.state==='answered'&&c.answer&&!answered){
+        answered=true; stopRing();
+        if(callerRing){ clearInterval(callerRing); callerRing=null; }
+        (async()=>{ try{ await pc.setRemoteDescription(JSON.parse(c.answer));
+          diag('answer получен → разговор','ok');
+          showCallOv('active',peer.name,peer.av); }catch(e){ diag('setRemoteAnswer fail: '+(e&&e.message||e),'err'); endCall('failed'); } })();
+      }
+      if(pc&&c.candsB)applyCands(c.candsB);
+      if(c.state==='declined')endCall('звонок отклонён');
+      else if(c.state==='ended')endCall(null);
+      else if(c.state==='ringing'&&!fresh)endCall('нет ответа');
+    }
+    if(callRole==='callee'&&pid===callPair){
+      if(c.state==='ended')endCall(null);
+      if(pc&&c.candsA)applyCands(c.candsA);
+    }
+  }
+}
+
+/* ============ СТАРТ ============ */
+window.addEventListener('load',()=>{
+  diag('NeedTalk запущен','info');
+  if(!tryAutoLogin()){
+    show('scrLogin');
+    diag('сессия не найдена — покажи логин','info');
+  }
+});
+</script>
 </body>
 </html>
